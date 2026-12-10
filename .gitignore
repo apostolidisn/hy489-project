@@ -7,3 +7,5 @@ venv/
 .pytest_cache/
 .vscode/
 .idea/
+data_harder/
+
