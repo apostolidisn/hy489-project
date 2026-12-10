@@ -1,0 +1,87 @@
+variant,canonical,category,note
+antonis,antonios,diminutive,Standard Greek short form observed in site_b.csv
+babis,charalampos,diminutive,Standard Greek diminutive for Charalampos observed in site_b.csv
+charis,charalampos,diminutive,Standard Greek short form for Charalampos observed in site_b.csv
+christakis,christos,diminutive,Standard Greek diminutive for Christos observed in site_b.csv
+chrysa,chrysoula,diminutive,Standard Greek short form for Chrysoula observed in site_b.csv
+despo,despoina,diminutive,Standard Greek short form for Despoina observed in site_b.csv
+dimitris,dimitrios,diminutive,Standard Greek short form for Dimitrios observed in site_b.csv
+dora,theodora,diminutive,Standard Greek short form for Theodora observed in site_b.csv
+evi,paraskevi,diminutive,Standard Greek short form for Paraskevi observed in site_b.csv
+giannis,ioannis,diminutive,Standard Greek spoken/short form for Ioannis (also listed in Track 6 spec)
+giota,panagiota,diminutive,Standard Greek short form for Panagiota observed in site_b.csv
+katina,aikaterini,diminutive,Standard Greek diminutive for Aikaterini observed in site_b.csv
+kostas,konstantinos,diminutive,Standard Greek short form for Konstantinos (also listed in Track 6 spec)
+lefteris,eleftherios,diminutive,Standard Greek short form for Eleftherios observed in site_b.csv
+lenio,eleni,diminutive,Standard Greek diminutive for Eleni observed in site_b.csv
+manolis,emmanouil,diminutive,Standard Greek short form for Emmanouil observed in site_b.csv
+manos,emmanouil,diminutive,Standard Greek short form for Emmanouil observed in site_b.csv
+marietta,maria,diminutive,Standard Greek diminutive for Maria observed in site_b.csv
+michalis,michail,diminutive,Standard Greek short form for Michail observed in site_b.csv
+mimi,dimitra,diminutive,Standard Greek diminutive for Dimitra observed in site_b.csv
+mimis,dimitrios,diminutive,Standard Greek diminutive for Dimitrios (also listed in Track 6 spec)
+natasa,anastasia,diminutive,Standard Greek short form for Anastasia observed in site_b.csv
+nikos,nikolaos,diminutive,Standard Greek short form for Nikolaos observed in site_b.csv
+ntinos,konstantinos,diminutive,Standard Greek diminutive for Konstantinos observed in site_b.csv
+panos,panagiotis,diminutive,Standard Greek short form for Panagiotis observed in site_b.csv
+penny,panagiota,diminutive,Informal Greek short form for Panagiota observed in site_b.csv
+popi,kalliopi,diminutive,Standard Greek short form for Kalliopi observed in site_b.csv
+sakis,athanasios,diminutive,Standard Greek diminutive for Athanasios observed in site_b.csv
+sia,anastasia,diminutive,Standard Greek short form for Anastasia observed in site_b.csv
+stelios,stylianos,diminutive,Standard Greek short form for Stylianos observed in site_b.csv
+takis,panagiotis,diminutive,Standard Greek diminutive for Panagiotis (also listed in Track 6 spec)
+thanasis,athanasios,diminutive,Standard Greek short form for Athanasios observed in site_b.csv
+thodoris,theodoros,diminutive,Standard Greek short form for Theodoros observed in site_b.csv
+vangelis,evangelos,diminutive,Standard Greek short form for Evangelos observed in site_b.csv
+vasilis,vasileios,diminutive,Standard Greek short form for Vasileios observed in site_b.csv
+vaso,vasiliki,diminutive,Standard Greek short form for Vasiliki observed in site_b.csv
+vicky,vasiliki,diminutive,Informal Greek short form for Vasiliki observed in site_b.csv
+voula,paraskevi,diminutive,Standard Greek short form for Paraskevi observed in site_b.csv
+voula,stavroula,diminutive,Standard Greek short form for Stavroula observed in site_b.csv
+eirini,irini,transliteration,ELOT 743 (ei) vs phonetic (i) transliteration of Ειρήνη
+gewrgios,georgios,transliteration,Informal Greeklish (w for ω) transliteration of Γεώργιος
+giorgia,georgia,transliteration,Phonetic transliteration of Γεωργία
+jannis,ioannis,transliteration,Germanic/informal transliteration of Γιάννης/Ιωάννης
+yannis,ioannis,transliteration,Informal English transliteration (y for γ) of Γιάννης/Ιωάννης
+sofia,sophia,transliteration,ELOT 743 (f for φ) vs classical (ph) transliteration of Σοφία
+hatzidaki,chatzidakis,transliteration,Informal (h) vs ELOT 743 (ch) transliteration of Χατζηδάκης/η
+hatzidakis,chatzidakis,transliteration,Informal (h) vs ELOT 743 (ch) transliteration of Χατζηδάκης
+xatzidakis,chatzidakis,transliteration,Greeklish (x for χ) vs ELOT 743 (ch) transliteration of Χατζηδάκης
+xatzidaki,chatzidakis,transliteration,Greeklish (x for χ) + feminine ending of Χατζηδάκης
+dzanaki,tzanakis,transliteration,Phonetic (dz) vs ELOT 743 (tz) transliteration + feminine ending of Τζανάκης
+dzanakis,tzanakis,transliteration,Phonetic (dz) vs ELOT 743 (tz) transliteration of Τζανάκης
+kefaloyanni,kefalogiannis,transliteration,Informal (y) vs ELOT 743 (gi) + feminine ending of Κεφαλογιάννης
+kefaloyannis,kefalogiannis,transliteration,Informal (y) vs ELOT 743 (gi) transliteration of Κεφαλογιάννης
+koutsoumpeli,koutsoumpelis,transliteration,ELOT 743 (mp for μπ) vs informal (b) + feminine ending
+koutsoubeli,koutsoumpelis,transliteration,Informal (b) vs ELOT 743 (mp) + feminine ending of Κουτσουμπέλης
+koutsoubelis,koutsoumpelis,transliteration,Informal (b) vs ELOT 743 (mp) transliteration of Κουτσουμπέλης
+lampraki,lamprakis,transliteration,ELOT 743 (mp for μπ) + feminine ending of Λαμπράκης
+lambraki,lamprakis,transliteration,Informal (b) vs ELOT 743 (mp) + feminine ending of Λαμπράκης
+lambrakis,lamprakis,transliteration,Informal (b) vs ELOT 743 (mp) transliteration of Λαμπράκης
+yannakaki,giannakakis,transliteration,Informal (y) vs ELOT 743 (gi) + feminine ending of Γιαννακάκης
+yannakakis,giannakakis,transliteration,Informal (y) vs ELOT 743 (gi) transliteration of Γιαννακάκης
+zaharioudaki,zacharioudakis,transliteration,Informal (h) vs ELOT 743 (ch) + feminine ending of Ζαχαριουδάκης
+zaharioudakis,zacharioudakis,transliteration,Informal (h) vs ELOT 743 (ch) transliteration of Ζαχαριουδάκης
+chatzidaki,chatzidakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+daskalaki,daskalakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+fragkiadaki,fragkiadakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+giannakaki,giannakakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+kalogeridou,kalogeridis,gender_surname,Greek feminine surname ending (-idou -> -idis)
+kefalogianni,kefalogiannis,gender_surname,Greek feminine surname ending (-i -> -is)
+kritikou,kritikos,gender_surname,Greek feminine surname ending (-ou -> -os)
+manousaka,manousakas,gender_surname,Greek feminine surname ending (-a -> -as)
+maragkaki,maragkakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+markaki,markakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+mavraki,mavrakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+papadaki,papadakis,gender_surname,Greek feminine surname ending (-aki -> -akis; listed in Track 6 spec)
+papadopoulou,papadopoulos,gender_surname,Greek feminine surname ending (-opoulou -> -opoulos)
+papoutsaki,papoutsakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+peraki,perakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+psaraki,psarakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+saridaki,saridakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+sfakianaki,sfakianakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+stavrakaki,stavrakakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+theodoraki,theodorakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+tzanaki,tzanakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+vlachaki,vlachakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
+zacharioudaki,zacharioudakis,gender_surname,Greek feminine surname ending (-aki -> -akis)
