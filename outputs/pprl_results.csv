@@ -1,3 +1,4 @@
 method,split,threshold,tp,fp,fn,precision,recall,f1
-pprl_bloom,tune,0.75,149,6,1,0.9613,0.9933,0.9770
-week07_baseline,tune,8.0,150,3,0,0.9804,1.0000,0.9901
+pprl_bloom,test,0.75,148,7,2,0.9548,0.9867,0.9705
+member_b_em,test,10.0,146,1,4,0.9932,0.9733,0.9832
+week07_baseline,test,8.0,146,3,4,0.9799,0.9733,0.9766

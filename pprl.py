@@ -11,13 +11,13 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 
+import link as member_b
 from week07 import gen_sites
 from week07 import linkage as baseline
 
 HERE = os.path.dirname(os.path.abspath(__file__)) # Το path του φακέλου που περιέχει το τρέχον αρχείο (pprl.py)
 WEEK07 = os.path.join(HERE, "week07") # Το path του week07 για τα αρχεία gen_sites.py και linkage.py
-DATA = os.path.join(WEEK07, "data") # Το path του φακέλου που περιέχει τα δεδομένα (site_a.csv, site_b.csv, truth.csv)
-SPLITS = os.path.join(HERE, "splits") # Το path του φακέλου που περιέχει τα splits (truth_tune.csv, truth_test.csv)
+DATA = os.path.join(WEEK07, "data") # Το path του φακέλου που περιέχει τα δεδομένα (site_a.csv, site_b.csv, truth.csv, truth_tuning.csv, truth_test.csv)
 OUT = os.path.join(HERE, "outputs") # Το path του φακέλου που θα περιέχει τα αποτελέσματα (pprl_results.csv, attack_results.md, bias_analysis.md, harder_results.csv)
 HARDER = os.path.join(HERE, "data_harder") # Το path του φακέλου που θα περιέχει τα δεδομένα για το δεύτερο dataset (site_a.csv, site_b.csv, truth.csv)
 
@@ -48,13 +48,13 @@ def load_pairs(path: str) -> list[tuple[str, str]]:
     return [(r["a_id"], r["b_id"]) for r in load_csv(path)]
 
 
-"""Φορτώνει το split απ το αρχείο truth.csv. Αν υπάρχουν τα splits/truth_tune.csv και truth_test.csv τα φορτώνει, αλλιώς δημιουργεί ένα προσωρινό 50/50 split από το truth.csv"""
+"""Φορτώνει το επίσημο split της Μαρίας (week07/data/truth_tuning.csv και truth_test.csv)"""
 def load_splits() -> tuple[list[tuple[str, str]], list[tuple[str, str]], bool]:
-    tune_p = os.path.join(SPLITS, "truth_tune.csv")
-    test_p = os.path.join(SPLITS, "truth_test.csv")
+    tune_p = os.path.join(DATA, "truth_tuning.csv")
+    test_p = os.path.join(DATA, "truth_test.csv")
     if os.path.exists(tune_p) and os.path.exists(test_p):
         return load_pairs(tune_p), load_pairs(test_p), True
-    # Προσωρινό τοπικό 50/50 split μέχρι να έχουμε τα splits/ απ την Μαρία
+    # Προσωρινό fallback αν λείπουν τα split αρχεία
     truth = load_pairs(os.path.join(DATA, "truth.csv"))
     rng = random.Random(489)
     rng.shuffle(truth)
@@ -121,6 +121,18 @@ def score_pprl(a_rows: list[dict], b_rows: list[dict], key: bytes = KEY):
             s = 0.25 * dice(ga, gb) + 0.35 * dice(sa, sb) + 0.40 * dice(da, db)
             scored.append((s, aid, bid))
     return scored
+
+
+"""Τρέχει το κύριο linkage μοντέλο της Μαρίας (WP2: EM + Fellegi-Sunter + πίνακας ονομάτων από το link.py)"""
+def run_member_b(a_rows: list[dict], b_rows: list[dict], t_high: float = 10.0):
+    a_by = {r["patient_id"]: r for r in a_rows}
+    b_by = {r["patient_id"]: r for r in b_rows}
+    candidates = member_b.get_candidates(a_rows, b_rows, strategy="multi_enhanced")
+    _, comparisons = member_b.score_candidates(candidates, a_by, b_by, weights_by_field=None)
+    _, m, u = member_b.estimate_em(comparisons)
+    weights = member_b.compute_weights(m, u)
+    scored, _ = member_b.score_candidates(candidates, a_by, b_by, weights)
+    return baseline.best_one_to_one([(s, aid, bid) for s, aid, bid in scored if s >= t_high], t_high)
 
 
 """Τρέχει το baseline linkage από το week07/linkage.py"""
@@ -238,7 +250,7 @@ def build_bias_report(a_rows, b_rows, truth, linked) -> str:
 # Harder dataset check
 
 
-"""Τρέχει το gen_sites.py για να δημιουργήσει ένα δεύτερο dataset με διαφορετικό seed, φορτώνει τα δεδομένα και τρέχει το baseline και το PPRL linkage με το δοσμένο threshold και επιστρέφει τα αποτελέσματα ως δύο tuples (baseline_results, pprl_results)"""
+"""Τρέχει το gen_sites.py για να δημιουργήσει ένα δεύτερο dataset με διαφορετικό seed, φορτώνει τα δεδομένα και τρέχει το κύριο linkage (link.py) και το PPRL linkage με το δοσμένο threshold"""
 def run_harder_check(threshold: float, seed: int = 2026):
     gen_sites.SEED = seed
     gen_sites.OUT = HARDER
@@ -247,9 +259,9 @@ def run_harder_check(threshold: float, seed: int = 2026):
     hb = load_csv(os.path.join(HARDER, "site_b.csv"))
     ht = load_pairs(os.path.join(HARDER, "truth.csv"))
 
-    base_res = baseline.evaluate(run_baseline(ha, hb), ht)
+    member_b_res = baseline.evaluate(run_member_b(ha, hb), ht)
     pprl_res = baseline.evaluate(baseline.best_one_to_one(score_pprl(ha, hb), threshold), ht)
-    return base_res, pprl_res
+    return member_b_res, pprl_res
 
 
 # Main function
@@ -284,20 +296,25 @@ def main():
         if f1 > best_f1:
             best_f1, best_t = f1, t
 
-    # Αξιολόγηση του καλύτερου threshold και του baseline στο επιλεγμένο split (tune ή test)
+    # Αξιολόγηση του καλύτερου threshold, του κύριου μοντέλου (WP2 link.py) και του baseline στο επιλεγμένο split (tune ή test)
     eval_t, other_t = (test, tune) if args.test else (tune, test)
     split_name = "test" if args.test else "tune"
     pprl_links = baseline.best_one_to_one(scored, best_t)
+    member_b_links = run_member_b(a_rows, b_rows)
     base_links = run_baseline(a_rows, b_rows)
     p_res = eval_split(pprl_links, eval_t, other_t)
+    mb_res = eval_split(member_b_links, eval_t, other_t)
     b_res = eval_split(base_links, eval_t, other_t)
-    print(f"\nBest t={best_t:.2f} on {split_name}: PPRL P={100*p_res[3]:.1f}% R={100*p_res[4]:.1f}% F1={p_res[5]:.3f}")
-    print(f"Baseline (t=8.0) on {split_name}: P={100*b_res[3]:.1f}% R={100*b_res[4]:.1f}% F1={b_res[5]:.3f}")
+    print(f"\nBest t={best_t:.2f} on {split_name}: PPRL     P={100*p_res[3]:.1f}% R={100*p_res[4]:.1f}% F1={p_res[5]:.3f}")
+    print(f"Member B (link.py) on {split_name}:    P={100*mb_res[3]:.1f}% R={100*mb_res[4]:.1f}% F1={mb_res[5]:.3f}")
+    print(f"Baseline (t=8.0) on {split_name}:      P={100*b_res[3]:.1f}% R={100*b_res[4]:.1f}% F1={b_res[5]:.3f}")
+    print(f"PPRL cost vs Member B ({split_name}):  dP={100*(p_res[3]-mb_res[3]):+.1f} pp, dR={100*(p_res[4]-mb_res[4]):+.1f} pp")
 
     with open(os.path.join(OUT, "pprl_results.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["method", "split", "threshold", "tp", "fp", "fn", "precision", "recall", "f1"])
         w.writerow(["pprl_bloom", split_name, best_t, *p_res[:3], f"{p_res[3]:.4f}", f"{p_res[4]:.4f}", f"{p_res[5]:.4f}"])
+        w.writerow(["member_b_em", split_name, 10.0, *mb_res[:3], f"{mb_res[3]:.4f}", f"{mb_res[4]:.4f}", f"{mb_res[5]:.4f}"])
         w.writerow(["week07_baseline", split_name, 8.0, *b_res[:3], f"{b_res[3]:.4f}", f"{b_res[4]:.4f}", f"{b_res[5]:.4f}"])
 
     # 2. Επίθεση συχνότητας στα Bloom filters του site_a (χωρίς να γνωρίζουμε το κλειδί)
@@ -311,21 +328,21 @@ def main():
     with open(os.path.join(OUT, "attack_results.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(atk_lines) + "\n")
 
-    # 3. Ανάλυση bias: εξετάζει τα unlinked records και τον downstream effect (share of hospital patients with a lab test) και αποθηκεύει τα αποτελέσματα σε Markdown
-    bias_md = build_bias_report(a_rows, b_rows, truth_all, pprl_links)
+    # 3. Ανάλυση bias πάνω στο κύριο linkage (Member B link.py): εξετάζει τα unlinked records και τον downstream effect
+    bias_md = build_bias_report(a_rows, b_rows, truth_all, member_b_links)
     with open(os.path.join(OUT, "bias_analysis.md"), "w", encoding="utf-8") as fh:
         fh.write(bias_md)
-    print("\n=== 3. Bias Analysis saved to outputs/bias_analysis.md ===")
+    print("\n=== 3. Bias Analysis (on Member B link.py) saved to outputs/bias_analysis.md ===")
 
     # 4. Το δυσκολότερο dataset (νέο seed μέσω gen_sites.py)
     print("\n=== 4. Second Dataset Check (gen_sites.py, seed=2026) ===")
-    hb_res, hp_res = run_harder_check(best_t, seed=2026)
-    print(f"  Baseline: P={100*hb_res[3]:.1f}% R={100*hb_res[4]:.1f}% F1={hb_res[5]:.3f}")
-    print(f"  PPRL:     P={100*hp_res[3]:.1f}% R={100*hp_res[4]:.1f}% F1={hp_res[5]:.3f}")
+    hmb_res, hp_res = run_harder_check(best_t, seed=2026)
+    print(f"  Member B (link.py): P={100*hmb_res[3]:.1f}% R={100*hmb_res[4]:.1f}% F1={hmb_res[5]:.3f}")
+    print(f"  PPRL:               P={100*hp_res[3]:.1f}% R={100*hp_res[4]:.1f}% F1={hp_res[5]:.3f}")
     with open(os.path.join(OUT, "harder_results.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["method", "seed", "tp", "fp", "fn", "precision", "recall", "f1"])
-        w.writerow(["week07_baseline", 2026, *hb_res[:3], f"{hb_res[3]:.4f}", f"{hb_res[4]:.4f}", f"{hb_res[5]:.4f}"])
+        w.writerow(["member_b_em", 2026, *hmb_res[:3], f"{hmb_res[3]:.4f}", f"{hmb_res[4]:.4f}", f"{hmb_res[5]:.4f}"])
         w.writerow(["pprl_bloom", 2026, *hp_res[:3], f"{hp_res[3]:.4f}", f"{hp_res[4]:.4f}", f"{hp_res[5]:.4f}"])
 
 
