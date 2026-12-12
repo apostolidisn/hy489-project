@@ -1,0 +1,6 @@
+strategy,candidates,reduction,tuning_covered,tuning_total,tuning_recall_ceiling
+birth_year,2236,0.9853,142,150,0.947
+surname_prefix,7370,0.9515,141,150,0.940
+postcode,5880,0.9613,64,150,0.427
+multi_lecture,14671,0.9035,150,150,1.000
+multi_enhanced,14672,0.9035,150,150,1.000

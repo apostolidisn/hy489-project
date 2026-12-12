@@ -13,6 +13,8 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "week07", "data")
+OUT_DIR = os.path.join(HERE, "outputs")
+
 
 from week07 import linkage as baseline  # noqa: E402
 
@@ -410,6 +412,14 @@ def evaluate_split(linked_pairs, target_truth, other_truth):
     return tp, fp, fn, precision, recall, f1
 
 # 7. Connect all together to get the final results
+def write_csv(filepath, fieldnames, rows):
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    with open(filepath, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main():
     # Load datasets and tuning/test truth splits
     a_rows, b_rows, truth_tuning, truth_test = load_data()
@@ -422,6 +432,7 @@ def main():
 
     # Compare blocking strategies on the tuning split
     print("\n     Blocking Comparison (Tuning Split)     ")
+    blocking_rows = []
     for name in BLOCK_STRATEGIES:
         cands = get_candidates(a_rows, b_rows, strategy=name)
         reduction = 1.0 - (len(cands) / total_possible) if total_possible else 0.0
@@ -431,13 +442,25 @@ def main():
             f"{name:15s} | candidates={len(cands):5d} | "
             f"reduction={reduction:.4f} | tuning_recall_ceiling={covered}/{len(tuning_set)} ({ceiling:.3f})"
         )
+        blocking_rows.append({
+            "strategy": name,
+            "candidates": len(cands),
+            "reduction": f"{reduction:.4f}",
+            "tuning_covered": covered,
+            "tuning_total": len(tuning_set),
+            "tuning_recall_ceiling": f"{ceiling:.3f}",
+        })
+
+    write_csv(
+        os.path.join(OUT_DIR, "wp2_blocking.csv"),
+        ["strategy", "candidates", "reduction", "tuning_covered", "tuning_total", "tuning_recall_ceiling"],
+        blocking_rows,
+    )
 
     # Choose blocking strategy and score candidate pairs via EM + Fellegi-Sunter weights
     chosen_strategy = "multi_enhanced"
     candidates = get_candidates(a_rows, b_rows, strategy=chosen_strategy)
-    # scored, comparisons = score_candidates(candidates, a_by, b_by, compute_weights(1, 1))
     _, comparisons = score_candidates(candidates, a_by, b_by, weights_by_field=None)
-
 
     # Estimate m, u, and pi via EM on candidate comparisons, then re-score with learned weights
     pi, m, u = estimate_em(comparisons)
@@ -455,6 +478,7 @@ def main():
     ]
     best_cfg = threshold_grid[1]
     best_f1 = -1.0
+    tuning_rows = []
 
     for t_low, t_high in threshold_grid:
         # Filter scored candidates by t_high and enforce one-to-one matching
@@ -469,9 +493,27 @@ def main():
             f"links={len(auto_links):3d} | clerical_band={band_count:4d} | "
             f"P={prec:.3f} R={rec:.3f} F1={f1:.3f} (TP={tp}, FP={fp}, FN={fn})"
         )
+        tuning_rows.append({
+            "t_low": t_low,
+            "t_high": t_high,
+            "auto_links": len(auto_links),
+            "clerical_band": band_count,
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "precision": f"{prec:.3f}",
+            "recall": f"{rec:.3f}",
+            "f1": f"{f1:.3f}",
+        })
         if f1 > best_f1:
             best_f1 = f1
             best_cfg = (t_low, t_high)
+
+    write_csv(
+        os.path.join(OUT_DIR, "wp2_thresholds.csv"),
+        ["t_low", "t_high", "auto_links", "clerical_band", "tp", "fp", "fn", "precision", "recall", "f1"],
+        tuning_rows,
+    )
 
     t_low, t_high = best_cfg
     print(f"\nSelected tuning thresholds: T_low={t_low}, T_high={t_high}")
@@ -481,6 +523,7 @@ def main():
         [(s, aid, bid) for s, aid, bid in scored if s >= t_high],
         t_high,
     )
+    final_band = clerical_band_size(scored, t_low, t_high)
 
     tp, fp, fn, prec, rec, f1 = evaluate_split(final_links, truth_test, truth_tuning)
     print("\n     Final Test Evaluation (EM + Tuned Thresholds)     ")
@@ -496,6 +539,129 @@ def main():
     b_tp, b_fp, b_fn, b_prec, b_rec, b_f1 = evaluate_split(base_links, truth_test, truth_tuning)
     print("     Week 7 Baseline (Test Split, t=4.0)     ")
     print(f"P={b_prec:.3f} R={b_rec:.3f} F1={b_f1:.3f} (TP={b_tp}, FP={b_fp}, FN={b_fn})")
+
+    write_csv(
+        os.path.join(OUT_DIR, "wp2_test_comparison.csv"),
+        ["model", "strategy", "pi", "t_low", "t_high", "clerical_band", "tp", "fp", "fn", "precision", "recall", "f1"],
+        [
+            {
+                "model": "em_fellegi_sunter",
+                "strategy": chosen_strategy,
+                "pi": f"{pi:.4f}",
+                "t_low": t_low,
+                "t_high": t_high,
+                "clerical_band": final_band,
+                "tp": tp,
+                "fp": fp,
+                "fn": fn,
+                "precision": f"{prec:.3f}",
+                "recall": f"{rec:.3f}",
+                "f1": f"{f1:.3f}",
+            },
+            {
+                "model": "week7_baseline",
+                "strategy": "multi",
+                "pi": "",
+                "t_low": "",
+                "t_high": 4.0,
+                "clerical_band": 0,
+                "tp": b_tp,
+                "fp": b_fp,
+                "fn": b_fn,
+                "precision": f"{b_prec:.3f}",
+                "recall": f"{b_rec:.3f}",
+                "f1": f"{b_f1:.3f}",
+            },
+        ],
+    )
+
+
+# def main():
+#     # Load datasets and tuning/test truth splits
+#     a_rows, b_rows, truth_tuning, truth_test = load_data()
+#     a_by = {row["patient_id"]: row for row in a_rows}
+#     b_by = {row["patient_id"]: row for row in b_rows}
+
+#     total_possible = len(a_rows) * len(b_rows)
+#     tuning_set = set(truth_tuning)
+#     print(f"Loaded {len(a_rows)} Site A rows, {len(b_rows)} Site B rows ({total_possible} total pairs).")
+
+#     # Compare blocking strategies on the tuning split
+#     print("\n     Blocking Comparison (Tuning Split)     ")
+#     for name in BLOCK_STRATEGIES:
+#         cands = get_candidates(a_rows, b_rows, strategy=name)
+#         reduction = 1.0 - (len(cands) / total_possible) if total_possible else 0.0
+#         covered = len(cands & tuning_set)
+#         ceiling = covered / len(tuning_set) if tuning_set else 0.0
+#         print(
+#             f"{name:15s} | candidates={len(cands):5d} | "
+#             f"reduction={reduction:.4f} | tuning_recall_ceiling={covered}/{len(tuning_set)} ({ceiling:.3f})"
+#         )
+
+#     # Choose blocking strategy and score candidate pairs via EM + Fellegi-Sunter weights
+#     chosen_strategy = "multi_enhanced"
+#     candidates = get_candidates(a_rows, b_rows, strategy=chosen_strategy)
+#     # scored, comparisons = score_candidates(candidates, a_by, b_by, compute_weights(1, 1))
+#     _, comparisons = score_candidates(candidates, a_by, b_by, weights_by_field=None)
+
+
+#     # Estimate m, u, and pi via EM on candidate comparisons, then re-score with learned weights
+#     pi, m, u = estimate_em(comparisons)
+#     weights = compute_weights(m, u)
+#     scored, _ = score_candidates(candidates, a_by, b_by, weights)
+#     print(f"\nEM converged (strategy={chosen_strategy}): estimated pi={pi:.4f}")
+
+#     # Tune upper/lower thresholds on the tuning split
+#     print("\n     Threshold Tuning (Tuning Split)     ")
+#     threshold_grid = [
+#         (4.0, 10.0),
+#         (5.0, 12.0),
+#         (6.0, 14.0),
+#         (7.0, 16.0),
+#     ]
+#     best_cfg = threshold_grid[1]
+#     best_f1 = -1.0
+
+#     for t_low, t_high in threshold_grid:
+#         # Filter scored candidates by t_high and enforce one-to-one matching
+#         auto_links = baseline.best_one_to_one(
+#             [(s, aid, bid) for s, aid, bid in scored if s >= t_high],
+#             t_high,
+#         )
+#         band_count = clerical_band_size(scored, t_low, t_high)
+#         tp, fp, fn, prec, rec, f1 = evaluate_split(auto_links, truth_tuning, truth_test)
+#         print(
+#             f"T_low={t_low:4.1f}, T_high={t_high:4.1f} | "
+#             f"links={len(auto_links):3d} | clerical_band={band_count:4d} | "
+#             f"P={prec:.3f} R={rec:.3f} F1={f1:.3f} (TP={tp}, FP={fp}, FN={fn})"
+#         )
+#         if f1 > best_f1:
+#             best_f1 = f1
+#             best_cfg = (t_low, t_high)
+
+#     t_low, t_high = best_cfg
+#     print(f"\nSelected tuning thresholds: T_low={t_low}, T_high={t_high}")
+
+#     # Final auto-linked pairs on the test split using the tuned upper threshold
+#     final_links = baseline.best_one_to_one(
+#         [(s, aid, bid) for s, aid, bid in scored if s >= t_high],
+#         t_high,
+#     )
+
+#     tp, fp, fn, prec, rec, f1 = evaluate_split(final_links, truth_test, truth_tuning)
+#     print("\n     Final Test Evaluation (EM + Tuned Thresholds)     ")
+#     print(f"P={prec:.3f} R={rec:.3f} F1={f1:.3f} (TP={tp}, FP={fp}, FN={fn})\n")
+
+#     # Compare against Week 7 baseline link function
+#     u_base = baseline.estimate_u(a_rows, b_rows)
+#     w_base = baseline.weights(baseline.M_DEFAULT, u_base)
+#     cand_base = baseline.candidates(a_rows, b_rows, "multi")
+#     scored_base = baseline.score_all(a_rows, b_rows, cand_base, w_base)
+#     base_links = baseline.best_one_to_one(scored_base, 4.0)
+
+#     b_tp, b_fp, b_fn, b_prec, b_rec, b_f1 = evaluate_split(base_links, truth_test, truth_tuning)
+#     print("     Week 7 Baseline (Test Split, t=4.0)     ")
+#     print(f"P={b_prec:.3f} R={b_rec:.3f} F1={b_f1:.3f} (TP={b_tp}, FP={b_fp}, FN={b_fn})")
 
 
 if __name__ == "__main__":
