@@ -18,9 +18,3 @@
 
 - **Python 3** (standard library only) and **Git / GitHub** for version control and collaboration.
 - **AI coding assistants** (e.g., Gemini, Claude) were used for code structuring, debugging, drafting documentation, and reviewing regulatory structure. Every line of code and every section of the report was reviewed, tested, and verified by the team members, who take full responsibility for the submission.
-
-## Signatures
-
-- Aggelos Zoumis (`csd5587`): Aggelos Zoumis
-- Maria Kasapaki (`csd5419`): Maria Kasapaki
-- Nikos Apostolidis (`csd5577`): Nikos Apostolidis
